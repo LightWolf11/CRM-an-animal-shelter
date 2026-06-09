@@ -1,0 +1,644 @@
+<Window x:Class="AnimalShelterManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Система управления приютом для животных"
+        Width="1280"
+        Height="820"
+        MinWidth="1120"
+        MinHeight="700"
+        d:DesignWidth="1280"
+        d:DesignHeight="820"
+        Loaded="Window_Loaded">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="72" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Style="{StaticResource PanelBorder}"
+                Padding="18,12" Margin="0,0,0,653" Grid.RowSpan="2">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PageTitle}"
+                               Text="Приют для животных" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Style="{StaticResource SecondaryButton}"
+                        Content="Обновить"
+                        Click="RefreshAll_Click" />
+            </Grid>
+        </Border>
+
+        <TabControl x:Name="MainTabs"
+                    Grid.Row="1"
+                    d:SelectedIndex="0"
+                    Margin="0,16,0,0">
+            <TabItem Header="Животные">
+                <Grid Margin="0,14,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Style="{StaticResource PanelBorder}"
+                            Padding="14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="AnimalSearchBox"
+                                     Margin="0,0,12,0"
+                                     TextChanged="AnimalFilters_Changed"
+                                     ToolTip="Поиск по имени, виду, породе или заметкам" />
+                            <ComboBox x:Name="SpeciesFilterBox"
+                                      Grid.Column="1"
+                                      Margin="0,0,12,0"
+                                      SelectionChanged="AnimalFilters_Changed">
+                                <ComboBoxItem Content="Все" IsSelected="True" />
+                            </ComboBox>
+                            <ComboBox x:Name="StatusFilterBox"
+                                      Grid.Column="2"
+                                      Margin="0,0,12,0"
+                                      SelectionChanged="AnimalFilters_Changed">
+                                <ComboBoxItem Content="Все" IsSelected="True" />
+                                <ComboBoxItem Content="В приюте" />
+                                <ComboBoxItem Content="Усыновлён" />
+                                <ComboBoxItem Content="На лечении" />
+                            </ComboBox>
+                            <Button Grid.Column="3"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Content="Сброс"
+                                    Click="ResetAnimalFilters_Click" />
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1"
+                          Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="370" />
+                        </Grid.ColumnDefinitions>
+
+                        <DataGrid x:Name="AnimalsGrid"
+                                  Style="{StaticResource DataGridBase}"
+                                  SelectionChanged="AnimalsGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="1.2*" />
+                                <DataGridTextColumn Header="Вид" Binding="{Binding Species}" Width="*" />
+                                <DataGridTextColumn Header="Порода" Binding="{Binding Breed}" Width="*" />
+                                <DataGridTextColumn Header="Возраст" Binding="{Binding AgeText}" Width="90" />
+                                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="110" />
+                                <DataGridTextColumn Header="Текущий владелец" Binding="{Binding CurrentOwner}" Width="1.2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <ScrollViewer Grid.Column="2"
+                                      VerticalScrollBarVisibility="Auto">
+                            <Border Style="{StaticResource PanelBorder}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}"
+                                               Text="Карточка животного" />
+
+                                    <Border Height="178"
+                                            Background="#E7EEF0"
+                                            BorderBrush="{StaticResource BorderBrushSoft}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            ClipToBounds="True">
+                                        <Image x:Name="AnimalPhotoImage"
+                                               Stretch="UniformToFill" />
+                                    </Border>
+                                    <Button Margin="0,10,0,0"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Content="Загрузить фото"
+                                            Click="UploadPhoto_Click" />
+
+                                    <TextBlock Style="{StaticResource LabelText}" Text="Имя" />
+                                    <TextBox x:Name="AnimalNameBox" />
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource LabelText}" Text="Вид" />
+                                            <ComboBox x:Name="AnimalSpeciesBox" IsEditable="True">
+                                                <ComboBoxItem Content="Кошка" />
+                                                <ComboBoxItem Content="Собака" />
+                                                <ComboBoxItem Content="Птица" />
+                                                <ComboBoxItem Content="Грызун" />
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Style="{StaticResource LabelText}" Text="Пол" />
+                                            <ComboBox x:Name="AnimalSexBox">
+                                                <ComboBoxItem Content="М" />
+                                                <ComboBoxItem Content="Ж" />
+                                                <ComboBoxItem Content="Не указан" />
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Style="{StaticResource LabelText}" Text="Порода" />
+                                    <TextBox x:Name="AnimalBreedBox" />
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource LabelText}" Text="Дата рождения" />
+                                            <DatePicker x:Name="AnimalBirthDatePicker" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Style="{StaticResource LabelText}" Text="Поступление" />
+                                            <DatePicker x:Name="AnimalArrivalDatePicker" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Style="{StaticResource LabelText}" Text="Статус" />
+                                    <ComboBox x:Name="AnimalStatusBox"
+                                              SelectionChanged="AnimalStatusBox_SelectionChanged">
+                                        <ComboBoxItem Content="В приюте" />
+                                        <ComboBoxItem Content="Усыновлён" />
+                                        <ComboBoxItem Content="На лечении" />
+                                    </ComboBox>
+
+                                    <StackPanel x:Name="AnimalOwnerPanel"
+                                                Visibility="Collapsed">
+                                        <TextBlock Style="{StaticResource LabelText}" Text="Владелец" />
+                                        <ComboBox x:Name="AnimalOwnerBox"
+                                                  DisplayMemberPath="FullName"
+                                                  SelectedValuePath="Id" />
+                                    </StackPanel>
+
+                                    <TextBlock Style="{StaticResource LabelText}" Text="Заметки" />
+                                    <TextBox x:Name="AnimalNotesBox"
+                                             MinHeight="76"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             VerticalContentAlignment="Top" />
+
+                                    <UniformGrid Columns="3" Margin="0,14,0,0">
+                                        <Button Style="{StaticResource PrimaryButton}"
+                                                Content="Сохранить"
+                                                Click="SaveAnimal_Click" />
+                                        <Button Margin="8,0"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Content="Новая"
+                                                Click="NewAnimal_Click" />
+                                        <Button Style="{StaticResource DangerButton}"
+                                                Content="Удалить"
+                                                Click="DeleteAnimal_Click" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Владельцы">
+                <Grid Margin="0,14,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Style="{StaticResource PanelBorder}"
+                            Padding="14">
+                        <TextBox x:Name="OwnerSearchBox"
+                                 TextChanged="OwnerSearchBox_TextChanged"
+                                 ToolTip="Поиск по ФИО, телефону, email или адресу" />
+                    </Border>
+
+                    <Grid Grid.Row="1"
+                          Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="370" />
+                        </Grid.ColumnDefinitions>
+
+                        <DataGrid x:Name="OwnersGrid"
+                                  Style="{StaticResource DataGridBase}"
+                                  SelectionChanged="OwnersGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="1.5*" />
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="150" />
+                                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="1.2*" />
+                                <DataGridTextColumn Header="Адрес" Binding="{Binding Address}" Width="1.4*" />
+                                <DataGridTextColumn Header="Активно" Binding="{Binding ActiveAdoptions}" Width="80" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Column="2"
+                                Style="{StaticResource PanelBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}"
+                                           Text="Карточка владельца" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="ФИО" />
+                                <TextBox x:Name="OwnerNameBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Телефон" />
+                                <TextBox x:Name="OwnerPhoneBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Email" />
+                                <TextBox x:Name="OwnerEmailBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Адрес" />
+                                <TextBox x:Name="OwnerAddressBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Заметки" />
+                                <TextBox x:Name="OwnerNotesBox"
+                                         MinHeight="116"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top" />
+
+                                <UniformGrid Columns="3" Margin="0,14,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}"
+                                            Content="Сохранить"
+                                            Click="SaveOwner_Click" />
+                                    <Button Margin="8,0"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Content="Новый"
+                                            Click="NewOwner_Click" />
+                                    <Button Style="{StaticResource DangerButton}"
+                                            Content="Удалить"
+                                            Click="DeleteOwner_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Ветеринары">
+                <Grid Margin="0,14,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Style="{StaticResource PanelBorder}"
+                            Padding="14">
+                        <TextBox x:Name="VeterinarianSearchBox"
+                                 TextChanged="VeterinarianSearchBox_TextChanged"
+                                 ToolTip="Поиск по ФИО, телефону, email или специализации" />
+                    </Border>
+
+                    <Grid Grid.Row="1"
+                          Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="370" />
+                        </Grid.ColumnDefinitions>
+
+                        <DataGrid x:Name="VeterinariansGrid"
+                                  Style="{StaticResource DataGridBase}"
+                                  SelectionChanged="VeterinariansGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="1.5*" />
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="150" />
+                                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="1.2*" />
+                                <DataGridTextColumn Header="Специализация" Binding="{Binding Specialization}" Width="1.4*" />
+                                <DataGridTextColumn Header="План" Binding="{Binding PlannedVaccinations}" Width="80" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Column="2"
+                                Style="{StaticResource PanelBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}"
+                                           Text="Карточка ветеринара" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="ФИО" />
+                                <TextBox x:Name="VeterinarianNameBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Телефон" />
+                                <TextBox x:Name="VeterinarianPhoneBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Email" />
+                                <TextBox x:Name="VeterinarianEmailBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Специализация" />
+                                <TextBox x:Name="VeterinarianSpecializationBox" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Заметки" />
+                                <TextBox x:Name="VeterinarianNotesBox"
+                                         MinHeight="116"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top" />
+
+                                <UniformGrid Columns="3" Margin="0,14,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}"
+                                            Content="Сохранить"
+                                            Click="SaveVeterinarian_Click" />
+                                    <Button Margin="8,0"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Content="Новый"
+                                            Click="NewVeterinarian_Click" />
+                                    <Button Style="{StaticResource DangerButton}"
+                                            Content="Удалить"
+                                            Click="DeleteVeterinarian_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Усыновления">
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="370" />
+                    </Grid.ColumnDefinitions>
+
+                    <DataGrid x:Name="AdoptionsGrid"
+                              Style="{StaticResource DataGridBase}"
+                              SelectionChanged="AdoptionsGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Животное" Binding="{Binding AnimalName}" Width="1.2*" />
+                            <DataGridTextColumn Header="Владелец" Binding="{Binding OwnerName}" Width="1.5*" />
+                            <DataGridTextColumn Header="Дата" Binding="{Binding AdoptionDate, StringFormat={}{0:dd.MM.yyyy}}" Width="110" />
+                            <DataGridTextColumn Header="Возврат" Binding="{Binding ReturnDate, StringFormat={}{0:dd.MM.yyyy}}" Width="110" />
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="100" />
+                            <DataGridTextColumn Header="Заметки" Binding="{Binding Notes}" Width="1.6*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Column="2"
+                            Style="{StaticResource PanelBorder}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}"
+                                       Text="Запись усыновления" />
+
+                            <TextBlock Style="{StaticResource LabelText}" Text="Животное" />
+                            <ComboBox x:Name="AdoptionAnimalBox"
+                                      DisplayMemberPath="Name"
+                                      SelectedValuePath="Id" />
+
+                            <TextBlock Style="{StaticResource LabelText}" Text="Владелец" />
+                            <ComboBox x:Name="AdoptionOwnerBox"
+                                      DisplayMemberPath="FullName"
+                                      SelectedValuePath="Id" />
+
+                            <TextBlock Style="{StaticResource LabelText}" Text="Дата усыновления" />
+                            <DatePicker x:Name="AdoptionDatePicker" />
+
+                            <TextBlock Style="{StaticResource LabelText}" Text="Дата возврата" />
+                            <DatePicker x:Name="ReturnDatePicker" />
+
+                            <TextBlock Style="{StaticResource LabelText}" Text="Заметки" />
+                            <TextBox x:Name="AdoptionNotesBox"
+                                     MinHeight="128"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     VerticalContentAlignment="Top" />
+
+                            <UniformGrid Columns="3" Margin="0,14,0,0">
+                                <Button Style="{StaticResource PrimaryButton}"
+                                        Content="Сохранить"
+                                        Click="SaveAdoption_Click" />
+                                <Button Margin="8,0"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Content="Новая"
+                                        Click="NewAdoption_Click" />
+                                <Button Style="{StaticResource DangerButton}"
+                                        Content="Удалить"
+                                        Click="DeleteAdoption_Click" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Вакцинации">
+                <Grid Margin="0,14,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Style="{StaticResource PanelBorder}"
+                            Padding="14">
+                        <TextBox x:Name="VaccinationSearchBox"
+                                 TextChanged="VaccinationSearchBox_TextChanged"
+                                 ToolTip="Поиск по животному, вакцине или ветеринару" />
+                    </Border>
+
+                    <Grid Grid.Row="1"
+                          Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="370" />
+                        </Grid.ColumnDefinitions>
+
+                        <DataGrid x:Name="VaccinationsGrid"
+                                  Style="{StaticResource DataGridBase}"
+                                  SelectionChanged="VaccinationsGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Животное" Binding="{Binding AnimalName}" Width="1.2*" />
+                                <DataGridTextColumn Header="Вакцина" Binding="{Binding VaccineName}" Width="1.4*" />
+                                <DataGridTextColumn Header="Дата" Binding="{Binding VaccinationDate, StringFormat={}{0:dd.MM.yyyy}}" Width="110" />
+                                <DataGridTextColumn Header="Следующая" Binding="{Binding NextDueDate, StringFormat={}{0:dd.MM.yyyy}}" Width="110" />
+                                <DataGridTextColumn Header="Ветеринар" Binding="{Binding Veterinarian}" Width="1.2*" />
+                                <DataGridTextColumn Header="Заметки" Binding="{Binding Notes}" Width="1.5*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Column="2"
+                                Style="{StaticResource PanelBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}"
+                                           Text="Запись вакцинации" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Животное" />
+                                <ComboBox x:Name="VaccinationAnimalBox"
+                                          DisplayMemberPath="Name"
+                                          SelectedValuePath="Id" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Вакцина" />
+                                <TextBox x:Name="VaccineNameBox" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource LabelText}" Text="Дата" />
+                                        <DatePicker x:Name="VaccinationDatePicker" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource LabelText}" Text="Следующая" />
+                                        <DatePicker x:Name="NextDueDatePicker" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Ветеринар" />
+                                <ComboBox x:Name="VaccinationVeterinarianBox"
+                                          DisplayMemberPath="FullName"
+                                          SelectedValuePath="Id" />
+
+                                <TextBlock Style="{StaticResource LabelText}" Text="Заметки" />
+                                <TextBox x:Name="VaccinationNotesBox"
+                                         MinHeight="104"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top" />
+
+                                <UniformGrid Columns="3" Margin="0,14,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}"
+                                            Content="Сохранить"
+                                            Click="SaveVaccination_Click" />
+                                    <Button Margin="8,0"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Content="Новая"
+                                            Click="NewVaccination_Click" />
+                                    <Button Style="{StaticResource DangerButton}"
+                                            Content="Удалить"
+                                            Click="DeleteVaccination_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Отчёты">
+                <Grid Margin="0,14,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Style="{StaticResource PanelBorder}"
+                            Padding="14">
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox x:Name="ReportTypeBox"
+                                      Width="260"
+                                      SelectionChanged="ReportTypeBox_SelectionChanged">
+                                <ComboBoxItem Content="Животные в приюте" IsSelected="True" />
+                                <ComboBoxItem Content="История усыновления" />
+                                <ComboBoxItem Content="Ближайшие вакцинации" />
+                            </ComboBox>
+                            <Button Margin="12,0,0,0"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Content="Сформировать"
+                                    Click="GenerateReport_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="ReportGrid"
+                              Grid.Row="1"
+                              Margin="0,14,0,0"
+                              Style="{StaticResource DataGridBase}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:Name="ReportColumn1" Header="Колонка 1" Binding="{Binding Column1}" Width="1.3*" />
+                            <DataGridTextColumn x:Name="ReportColumn2" Header="Колонка 2" Binding="{Binding Column2}" Width="1.3*" />
+                            <DataGridTextColumn x:Name="ReportColumn3" Header="Колонка 3" Binding="{Binding Column3}" Width="1.4*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Статистика">
+                <ScrollViewer Margin="0,14,0,0"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <UniformGrid Columns="5">
+                            <Border Style="{StaticResource PanelBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Foreground="{StaticResource MutedBrush}" Text="Всего животных" />
+                                    <TextBlock x:Name="TotalAnimalsText" FontSize="30" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource PanelBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Foreground="{StaticResource MutedBrush}" Text="В приюте" />
+                                    <TextBlock x:Name="AvailableAnimalsText" FontSize="30" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource PanelBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Foreground="{StaticResource MutedBrush}" Text="Усыновлены" />
+                                    <TextBlock x:Name="AdoptedAnimalsText" FontSize="30" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource PanelBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Foreground="{StaticResource MutedBrush}" Text="Владельцы" />
+                                    <TextBlock x:Name="OwnersCountText" FontSize="30" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource PanelBorder}">
+                                <StackPanel>
+                                    <TextBlock Foreground="{StaticResource MutedBrush}" Text="Просрочено вакцин" />
+                                    <TextBlock x:Name="OverdueVaccinationsText" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource WarmBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource PanelBorder}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="Животные по видам" />
+                                    <StackPanel x:Name="SpeciesChartPanel" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource PanelBorder}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="Статусы животных" />
+                                    <StackPanel x:Name="StatusChartPanel" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="2"
+                   VerticalAlignment="Bottom"
+                   Foreground="{StaticResource MutedBrush}" />
+    </Grid>
+</Window>
